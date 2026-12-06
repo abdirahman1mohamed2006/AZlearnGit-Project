@@ -1,0 +1,74 @@
+name: Build and push to ACR
+
+on:
+  workflow_dispatch:
+    inputs:
+      docker_push:
+        description: "Type yes to build, scan, and push the image"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: ${{ vars.ACR_NAME }}
+  IMAGE_NAME: ${{ vars.IMAGE_NAME }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Check configuration
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          DOCKER_PUSH: ${{ inputs.docker_push }}
+        run: |
+          if [[ "$DOCKER_PUSH" != "yes" ]]; then echo "::error::Type yes to confirm the image push."; exit 1; fi
+          test -f learnGitBranching/Dockerfile || { echo "::error::The learnGitBranching application is missing from this repository."; exit 1; }
+          for name in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID ACR_NAME IMAGE_NAME; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing required configuration: $name"; exit 1; fi
+          done
+
+      - name: Build Docker image
+        run: docker build --tag "app-build:${GITHUB_SHA}" ./learnGitBranching
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: app-build:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Tag and push image to ACR
+        shell: bash
+        run: |
+          set -euo pipefail
+          login_server="$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)"
+          az acr login --name "$ACR_NAME"
+          image="${login_server}/${IMAGE_NAME}:${GITHUB_SHA}"
+          latest_image="${login_server}/${IMAGE_NAME}:latest"
+          docker tag "app-build:${GITHUB_SHA}" "$image"
+          docker tag "app-build:${GITHUB_SHA}" "$latest_image"
+          docker push "$image"
+          docker push "$latest_image"
+          echo "Pushed image: $image"
+          echo "Use image tag $GITHUB_SHA in the Terraform apply workflow."

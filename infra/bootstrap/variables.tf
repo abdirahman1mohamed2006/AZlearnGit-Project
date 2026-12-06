@@ -1,0 +1,52 @@
+variable "subscription_id" {
+  description = "Azure subscription ID in which the bootstrap and workload resources reside."
+  type        = string
+}
+
+variable "name" {
+  description = "Base name for the GitHub Actions deployment identity."
+  type        = string
+  default     = "learngit"
+}
+
+variable "location" {
+  description = "Azure region for the bootstrap resources."
+  type        = string
+  default     = "uksouth"
+}
+
+variable "state_resource_group_name" {
+  description = "Name of the resource group to create for state storage and the deployment identity."
+  type        = string
+  default     = "rg-learn-git-state"
+}
+
+variable "state_storage_account_name" {
+  description = "Globally unique state storage account name, using 3 to 24 lowercase letters and digits."
+  type        = string
+  default     = "abdirahmantfstate01"
+}
+
+variable "workload_resource_group_name" {
+  description = "Name of the resource group to create for workload resources."
+  type        = string
+  default     = "rg-learn-git-workload"
+  nullable    = false
+
+  validation {
+    condition     = length(trimspace(var.workload_resource_group_name)) > 0
+    error_message = "The workload resource group name must not be blank."
+  }
+}
+
+variable "github_oidc_subject" {
+  description = "Exact GitHub Actions OIDC subject for the trusted repository and branch or environment."
+  type        = string
+  default     = "repo:abdirahman1mohamed2006/AZlearnGit-Project:ref:refs/heads/main"
+}
+
+variable "tags" {
+  description = "Tags applied to the bootstrap resources."
+  type        = map(string)
+  default     = {}
+}

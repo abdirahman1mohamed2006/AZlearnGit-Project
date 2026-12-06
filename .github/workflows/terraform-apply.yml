@@ -1,0 +1,87 @@
+name: Terraform apply
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "ACR image tag to deploy, or placeholder for the initial deployment"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-workload
+  cancel-in-progress: false
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_USE_AZUREAD: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_resource_group_name: ${{ vars.WORKLOAD_RESOURCE_GROUP }}
+  TF_VAR_name: ${{ vars.WORKLOAD_NAME }}
+  TF_VAR_registry_name: ${{ vars.ACR_NAME }}
+  TF_VAR_image_name: ${{ vars.IMAGE_NAME }}
+  TF_VAR_container_port: ${{ vars.CONTAINER_PORT }}
+  TF_VAR_front_door_backend_cidrs: ${{ vars.FRONT_DOOR_BACKEND_CIDRS }}
+  STATE_RESOURCE_GROUP: ${{ vars.STATE_RESOURCE_GROUP }}
+  STATE_STORAGE_ACCOUNT: ${{ vars.STATE_STORAGE_ACCOUNT }}
+  STATE_CONTAINER: ${{ vars.STATE_CONTAINER }}
+  IMAGE_TAG: ${{ inputs.image_tag }}
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check configuration
+        shell: bash
+        run: |
+          test -f infra/main.tf || { echo "::error::Add the infra configuration to this repository before running this workflow."; exit 1; }
+          for name in ARM_CLIENT_ID ARM_TENANT_ID ARM_SUBSCRIPTION_ID TF_VAR_resource_group_name TF_VAR_name TF_VAR_registry_name TF_VAR_image_name TF_VAR_container_port TF_VAR_front_door_backend_cidrs STATE_RESOURCE_GROUP STATE_STORAGE_ACCOUNT STATE_CONTAINER; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing required configuration: $name"; exit 1; fi
+          done
+          if [[ "$IMAGE_TAG" == "placeholder" ]]; then
+            echo "TF_VAR_image_tag=" >> "$GITHUB_ENV"
+          elif [[ "$IMAGE_TAG" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]]; then
+            echo "TF_VAR_image_tag=$IMAGE_TAG" >> "$GITHUB_ENV"
+          else
+            echo "::error::Enter placeholder or a valid Docker image tag."
+            exit 1
+          fi
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.4
+
+      - name: Initialize Terraform
+        working-directory: infra
+        run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=$STATE_RESOURCE_GROUP" \
+            -backend-config="storage_account_name=$STATE_STORAGE_ACCOUNT" \
+            -backend-config="container_name=$STATE_CONTAINER" \
+            -backend-config="key=workload.tfstate"
+
+      - name: Plan and apply
+        working-directory: infra
+        run: |
+          terraform plan -input=false -out=tfplan
+          terraform apply -input=false tfplan
