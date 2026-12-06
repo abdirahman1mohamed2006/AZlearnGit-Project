@@ -1,5 +1,10 @@
 data "azurerm_client_config" "current" {}
 
+data "azurerm_dns_zone" "workload" {
+  name                = var.dns_zone_name
+  resource_group_name = var.dns_resource_group_name
+}
+
 resource "azurerm_resource_group" "workload" {
   name     = var.workload_resource_group_name
   location = var.location
@@ -86,6 +91,13 @@ resource "azurerm_role_assignment" "workload_rbac" {
 resource "azurerm_role_assignment" "state_blob_contributor" {
   scope                = azurerm_storage_account.state.id
   role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_user_assigned_identity.deployment.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "dns_zone_contributor" {
+  scope                = data.azurerm_dns_zone.workload.id
+  role_definition_name = "DNS Zone Contributor"
   principal_id         = azurerm_user_assigned_identity.deployment.principal_id
   principal_type       = "ServicePrincipal"
 }

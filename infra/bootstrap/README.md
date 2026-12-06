@@ -10,9 +10,12 @@ The deployment identity has Contributor and Role Based Access Control
 Administrator on the workload resource group. The latter is needed to create
 the Container App's ACR role assignment, but also allows the identity to
 manage other role assignments in that group. It has Storage Blob Data
-Contributor on the state container. The bootstrap caller needs permission to
-create both resource groups and bootstrap resources and to create these role
-assignments at both scopes.
+Contributor on the state storage account and DNS Zone Contributor on the
+existing `labs.abdirahman.forum` zone in `rg-lgb-prod`. The DNS role can
+manage the zone as well as its records. The bootstrap caller needs permission
+to create both resource groups and bootstrap resources and to create role
+assignments at each scope. If the DNS zone changes, update the DNS inputs in
+both bootstrap and the workload root.
 
 ## Initial setup
 

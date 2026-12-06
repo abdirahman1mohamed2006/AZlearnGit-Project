@@ -45,6 +45,18 @@ variable "github_oidc_subject" {
   default     = "repo:abdirahman1mohamed2006@234959367/AZlearnGit-Project@1483913128:ref:refs/heads/main"
 }
 
+variable "dns_zone_name" {
+  description = "Existing DNS zone the deployment identity may manage."
+  type        = string
+  default     = "labs.abdirahman.forum"
+}
+
+variable "dns_resource_group_name" {
+  description = "Resource group containing the existing DNS zone."
+  type        = string
+  default     = "rg-lgb-prod"
+}
+
 variable "tags" {
   description = "Tags applied to the bootstrap resources."
   type        = map(string)
