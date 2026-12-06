@@ -42,7 +42,7 @@ variable "workload_resource_group_name" {
 variable "github_oidc_subject" {
   description = "Exact GitHub Actions OIDC subject for the trusted repository and branch or environment."
   type        = string
-  default     = "repo:abdirahman1mohamed2006/AZlearnGit-Project:ref:refs/heads/main"
+  default     = "repo:abdirahman1mohamed2006@234959367/AZlearnGit-Project@1483913128:ref:refs/heads/main"
 }
 
 variable "tags" {

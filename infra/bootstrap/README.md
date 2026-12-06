@@ -21,9 +21,10 @@ subscription. Run `terraform init` and `terraform apply` from this directory.
 The name and location default to `learngit` and `uksouth`. The subscription ID
 can be supplied in a local `bootstrap.auto.tfvars` file, which is ignored by
 Git. The `github_oidc_subject` default trusts
-the `main` branch of `abdirahman1mohamed2006/AZlearnGit-Project`. Override it
-if the repository or branch changes or if the workflow uses a GitHub
-environment; the value must exactly match the subject issued to the workflow.
+the `main` branch of `abdirahman1mohamed2006/AZlearnGit-Project` using the
+immutable owner and repository IDs in GitHub's token. Override it if the
+repository or branch changes or if the workflow uses a GitHub environment;
+the value must exactly match the subject issued to the workflow.
 
 Bootstrap uses local state initially. Store that state securely, do not commit
 it to Git, and arrange a secure backup or migrate it to a separate remote
