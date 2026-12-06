@@ -42,13 +42,13 @@ variable "front_door_backend_cidrs" {
 variable "dns_zone_name" {
   description = "Existing Azure DNS zone to use as the app's apex domain."
   type        = string
-  default     = "abdirahman.forum"
+  default     = "labs.abdirahman.forum"
 }
 
 variable "dns_resource_group_name" {
   description = "Resource group containing the DNS zone; null uses the workload resource group."
   type        = string
-  default     = null
+  default     = "rg-lgb-prod"
 }
 
 variable "tags" {
