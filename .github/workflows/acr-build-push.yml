@@ -40,7 +40,10 @@ jobs:
           done
 
       - name: Build Docker image
-        run: docker build --tag "app-build:${GITHUB_SHA}" ./learnGitBranching
+        run: |
+          docker build --tag "app-base:${GITHUB_SHA}" ./learnGitBranching
+          # Patch OS packages in the upstream nginx base image so fixed CVEs are applied.
+          printf 'FROM app-base:%s\nRUN apk upgrade --no-cache\n' "${GITHUB_SHA}" | docker build --tag "app-build:${GITHUB_SHA}" -
 
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
