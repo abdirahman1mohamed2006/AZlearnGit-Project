@@ -27,7 +27,7 @@ How it works end to end:
 
 ## Architecture
 
-![Azure Infrastructure Architecture](docs/pop.png)
+![Azure Infrastructure Architecture](pop.png)
 
 ### Components
 
