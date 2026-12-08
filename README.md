@@ -27,7 +27,8 @@ How it works end to end:
 
 ## Architecture
 
-![Azure Infrastructure Architecture](pop.png) 
+<img width="1122" height="627" alt="pop" src="https://github.com/user-attachments/assets/6668b0b9-54c3-482f-ad38-8d06c9f0ac51" />
+
 
 ### Components
 
