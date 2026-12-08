@@ -27,10 +27,7 @@ How it works end to end:
 
 ## Architecture
 
-<!-- Add your architecture diagram here, for example: -->
-<!--  <img width="1122" height="627" alt="image" src="https://github.com/user-attachments/assets/5d405f35-bf93-456c-9c53-262644260ff4" /> -->
-
-_Architecture diagram goes here._
+![Azure Infrastructure Architecture](docs/pop.png)
 
 ### Components
 
