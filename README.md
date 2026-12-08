@@ -8,6 +8,10 @@ The app runs as a container in **Azure Container Apps**. The image is stored in 
 
 This project is a hands-on exercise in building a complete Azure deployment pipeline with infrastructure as code. The goal is to take a real application from source code to a running, HTTPS-secured site on a custom domain, with no manual portal clicks and no stored cloud credentials.
 
+## Application On Azure Container Apps :
+<img width="1917" height="1010" alt="Screenshot 2026-12-07 232955" src="https://github.com/user-attachments/assets/33834005-7b2a-4994-8c48-3ac08a5c7b94" />
+
+
 How it works end to end:
 
 1. **Build:** a GitHub Actions workflow builds the app's Docker image, patches OS packages, and scans it with Trivy. HIGH or CRITICAL vulnerabilities block the push.
@@ -79,8 +83,9 @@ All workflows are started manually (**Actions** tab, then **Run workflow**).
 
 <!-- Add workflow screenshots here, for example: -->
 <!-- ![Workflow runs](docs/workflows.png) -->
+<img width="597" height="550" alt="lolol" src="https://github.com/user-attachments/assets/d739d38b-3f81-48d8-a958-98170b919e82" />
 
-_Workflow screenshots go here._
+
 
 ## Deployment order
 
