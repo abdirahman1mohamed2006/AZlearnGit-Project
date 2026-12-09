@@ -31,7 +31,8 @@ How it works end to end:
 
 ## Architecture
 
-<img width="1122" height="627" alt="pop" src="https://github.com/user-attachments/assets/6668b0b9-54c3-482f-ad38-8d06c9f0ac51" />
+<img width="1774" height="887" alt="Azure CI_CD Deployment Flow" src="https://github.com/user-attachments/assets/12749c3f-85cf-4c39-9fac-7b208d3b37b4" />
+
 
 
 ### Components
